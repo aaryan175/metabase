@@ -120,3 +120,4 @@ modules/drivers/*/.lsp/*
 .swc/
 
 *storybook.log
+.vercel
