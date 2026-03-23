@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram Follower Tracker</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --card: #161616;
+      --card-hover: #1e1e1e;
+      --border: #2a2a2a;
+      --accent: #e1306c;
+      --accent2: #833ab4;
+      --accent3: #fd1d1d;
+      --text: #f0f0f0;
+      --text-dim: #888;
+      --green: #2ecc71;
+      --orange: #f39c12;
+      --red: #e74c3c;
+      --blue: #3897f0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .gradient-bar {
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent2));
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      padding: 40px 0 30px;
+    }
+
+    header h1 {
+      font-size: 28px;
+      background: linear-gradient(135deg, var(--accent3), var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+
+    /* Instructions */
+    .instructions {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .instructions h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: var(--accent);
+    }
+
+    .steps {
+      list-style: none;
+      counter-reset: step;
+    }
+
+    .steps li {
+      counter-increment: step;
+      padding: 10px 0 10px 40px;
+      position: relative;
+      color: var(--text-dim);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .steps li strong {
+      color: var(--text);
+    }
+
+    /* Upload area */
+    .upload-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .upload-section { grid-template-columns: 1fr; }
+    }
+
+    .upload-box {
+      background: var(--card);
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 30px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .upload-box:hover {
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+
+    .upload-box.loaded {
+      border-color: var(--green);
+      border-style: solid;
+    }
+
+    .upload-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .upload-box h3 {
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .upload-box p {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .upload-box .status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--green);
+      display: none;
+    }
+
+    .upload-box.loaded .status { display: block; }
+
+    /* Story section */
+    .story-section {
+      margin-bottom: 24px;
+    }
+
+    .story-upload-box {
+      background: var(--card);
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 24px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .story-upload-box:hover {
+      border-color: var(--accent2);
+      background: var(--card-hover);
+    }
+
+    .story-upload-box.loaded {
+      border-color: var(--green);
+      border-style: solid;
+    }
+
+    .story-upload-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .story-upload-box .status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--green);
+      display: none;
+    }
+
+    .story-upload-box.loaded .status { display: block; }
+
+    /* Analyze button */
+    .analyze-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent3), var(--accent), var(--accent2));
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 24px;
+      transition: opacity 0.2s;
+    }
+
+    .analyze-btn:hover { opacity: 0.9; }
+    .analyze-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Results */
+    .results { display: none; }
+    .results.visible { display: block; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-card .number {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .stat-card .label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+
+    .stat-card.green .number { color: var(--green); }
+    .stat-card.orange .number { color: var(--orange); }
+    .stat-card.red .number { color: var(--red); }
+    .stat-card.blue .number { color: var(--blue); }
+    .stat-card.purple .number { color: var(--accent2); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+      background: var(--card);
+      border-radius: 10px;
+      padding: 4px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    .tab-btn .count {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 1px 7px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+
+    .tab-btn:not(.active) .count {
+      background: var(--border);
+    }
+
+    /* Search/filter */
+    .search-bar {
+      margin-bottom: 12px;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-bar input:focus {
+      border-color: var(--accent);
+    }
+
+    /* User list */
+    .user-list {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .user-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .user-item:last-child { border-bottom: none; }
+    .user-item:hover { background: var(--card-hover); }
+
+    .user-item .username {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .user-item .username a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .user-item .username a:hover {
+      color: var(--blue);
+    }
+
+    .user-item .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .badge.not-following { background: rgba(231,76,60,0.15); color: var(--red); }
+    .badge.fan { background: rgba(46,204,113,0.15); color: var(--green); }
+    .badge.mutual { background: rgba(56,151,240,0.15); color: var(--blue); }
+    .badge.ghost { background: rgba(243,156,18,0.15); color: var(--orange); }
+    .badge.story-viewer { background: rgba(131,58,180,0.15); color: var(--accent2); }
+
+    .empty-state {
+      padding: 40px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Export button */
+    .export-btn {
+      display: inline-block;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 16px;
+      transition: all 0.2s;
+    }
+
+    .export-btn:hover { border-color: var(--accent); }
+
+    /* Scrollbar */
+    .user-list::-webkit-scrollbar { width: 6px; }
+    .user-list::-webkit-scrollbar-track { background: transparent; }
+    .user-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .note-box {
+      background: rgba(56,151,240,0.08);
+      border: 1px solid rgba(56,151,240,0.2);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .note-box strong { color: var(--blue); }
+  </style>
+</head>
+<body>
+  <div class="gradient-bar"></div>
+  <div class="container">
+    <header>
+      <h1>Instagram Follower Tracker</h1>
+      <p>Find out who doesn't follow you back &amp; analyze your story viewers</p>
+    </header>
+
+    <div class="instructions">
+      <h2>How to get your Instagram data</h2>
+      <ol class="steps">
+        <li>Open Instagram, go to <strong>Settings &gt; Accounts Center &gt; Your information and permissions &gt; Download your information</strong></li>
+        <li>Select <strong>your Instagram account</strong>, then choose <strong>"Some of your information"</strong></li>
+        <li>Check <strong>"Followers and Following"</strong> and <strong>"Story interactions"</strong> (optional, for story analysis)</li>
+        <li>Choose format: <strong>JSON</strong>, date range: <strong>All time</strong>, then click <strong>Create files</strong></li>
+        <li>Wait for Instagram to email you. Download and <strong>unzip</strong> the file</li>
+        <li>Upload the files below from the <strong>connections/followers_and_following/</strong> folder</li>
+      </ol>
+    </div>
+
+    <div class="upload-section">
+      <div class="upload-box" id="followersBox">
+        <input type="file" id="followersFile" accept=".json">
+        <div class="upload-icon">&#128101;</div>
+        <h3>Followers</h3>
+        <p>followers_1.json</p>
+        <div class="status" id="followersStatus">Loaded!</div>
+      </div>
+      <div class="upload-box" id="followingBox">
+        <input type="file" id="followingFile" accept=".json">
+        <div class="upload-icon">&#128100;</div>
+        <h3>Following</h3>
+        <p>following.json</p>
+        <div class="status" id="followingStatus">Loaded!</div>
+      </div>
+    </div>
+
+    <div class="story-section">
+      <div class="story-upload-box" id="storyBox">
+        <input type="file" id="storyFile" accept=".json" multiple>
+        <div class="upload-icon">&#128064;</div>
+        <h3>Story Viewers (Optional)</h3>
+        <p>Upload any story-related JSON files from your data export for extra analysis</p>
+        <div class="status" id="storyStatus">Loaded!</div>
+      </div>
+    </div>
+
+    <button class="analyze-btn" id="analyzeBtn" disabled>Analyze My Data</button>
+
+    <div class="results" id="results">
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="note-box">
+        <strong>Tip:</strong> "Don't Follow Back" = people you follow who don't follow you.
+        "Fans" = people who follow you but you don't follow back.
+        "Story Ghosts" = story viewers who don't follow you (they may be viewing via shares or explore).
+      </div>
+
+      <div class="tabs" id="tabs"></div>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search usernames...">
+      </div>
+      <button class="export-btn" id="exportBtn">Export Current List as CSV</button>
+      <div id="tabPanels"></div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let followersData = null;
+    let followingData = null;
+    let storyViewersData = null;
+    let analysisResult = null;
+    let activeTab = 'not-following-back';
+
+    // File handlers
+    const followersFile = document.getElementById('followersFile');
+    const followingFile = document.getElementById('followingFile');
+    const storyFile = document.getElementById('storyFile');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+
+    followersFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      readJsonFile(file, (data) => {
+        followersData = data;
+        document.getElementById('followersBox').classList.add('loaded');
+        document.getElementById('followersStatus').textContent = `Loaded! (${parseUsernames(data, 'followers').length} accounts)`;
+        checkReady();
+      });
+    });
+
+    followingFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      readJsonFile(file, (data) => {
+        followingData = data;
+        document.getElementById('followingBox').classList.add('loaded');
+        document.getElementById('followingStatus').textContent = `Loaded! (${parseUsernames(data, 'following').length} accounts)`;
+        checkReady();
+      });
+    });
+
+    storyFile.addEventListener('change', (e) => {
+      const files = e.target.files;
+      if (!files.length) return;
+      const allViewers = [];
+      let loaded = 0;
+      for (const file of files) {
+        readJsonFile(file, (data) => {
+          const viewers = parseStoryViewers(data);
+          allViewers.push(...viewers);
+          loaded++;
+          if (loaded === files.length) {
+            const unique = [...new Set(allViewers)];
+            storyViewersData = unique;
+            document.getElementById('storyBox').classList.add('loaded');
+            document.getElementById('storyStatus').textContent = `Loaded! (${unique.length} unique viewers)`;
+          }
+        });
+      }
+    });
+
+    function readJsonFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          callback(data);
+        } catch (err) {
+          alert('Error parsing JSON file: ' + file.name + '\n' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function parseUsernames(data, type) {
+      // Instagram data export has several possible structures
+      const usernames = new Set();
+
+      if (Array.isArray(data)) {
+        // Newer format: array of objects with string_list_data
+        for (const item of data) {
+          if (item.string_list_data) {
+            for (const entry of item.string_list_data) {
+              if (entry.value) usernames.add(entry.value.toLowerCase());
+            }
+          }
+          // Also check for href-based username extraction
+          if (item.string_list_data) {
+            for (const entry of item.string_list_data) {
+              if (entry.href) {
+                const match = entry.href.match(/instagram\.com\/([^/]+)/);
+                if (match) usernames.add(match[1].toLowerCase());
+              }
+            }
+          }
+        }
+      } else if (typeof data === 'object') {
+        // Older format or wrapped format
+        const key = Object.keys(data).find(k =>
+          k.toLowerCase().includes('follower') ||
+          k.toLowerCase().includes('following') ||
+          k === 'relationships_followers' ||
+          k === 'relationships_following'
+        );
+        if (key && Array.isArray(data[key])) {
+          return parseUsernames(data[key], type);
+        }
+        // Try all array values
+        for (const val of Object.values(data)) {
+          if (Array.isArray(val)) {
+            const parsed = parseUsernames(val, type);
+            if (parsed.length > 0) return parsed;
+          }
+        }
+      }
+
+      return [...usernames];
+    }
+
+    function parseStoryViewers(data) {
+      const viewers = [];
+
+      function extractUsernames(obj) {
+        if (!obj) return;
+        if (typeof obj === 'string') return;
+        if (Array.isArray(obj)) {
+          for (const item of obj) extractUsernames(item);
+          return;
+        }
+        if (typeof obj === 'object') {
+          // Look for username-like fields
+          for (const [key, val] of Object.entries(obj)) {
+            if (typeof val === 'string' && (key === 'value' || key === 'username' || key === 'actor')) {
+              // Check if it looks like a username (no spaces, no @, reasonable length)
+              if (val.length > 0 && val.length < 50 && !val.includes(' ') && !val.includes('http')) {
+                viewers.push(val.toLowerCase());
+              }
+            }
+            if (typeof val === 'string' && key === 'href') {
+              const match = val.match(/instagram\.com\/([^/]+)/);
+              if (match) viewers.push(match[1].toLowerCase());
+            }
+            extractUsernames(val);
+          }
+        }
+      }
+
+      extractUsernames(data);
+      return viewers;
+    }
+
+    function checkReady() {
+      analyzeBtn.disabled = !(followersData && followingData);
+    }
+
+    analyzeBtn.addEventListener('click', analyze);
+
+    function analyze() {
+      const followers = new Set(parseUsernames(followersData, 'followers'));
+      const following = new Set(parseUsernames(followingData, 'following'));
+      const storyViewers = storyViewersData ? new Set(storyViewersData) : new Set();
+
+      // People you follow who don't follow you back
+      const notFollowingBack = [...following].filter(u => !followers.has(u)).sort();
+
+      // People who follow you but you don't follow back (fans)
+      const fans = [...followers].filter(u => !following.has(u)).sort();
+
+      // Mutual follows
+      const mutuals = [...followers].filter(u => following.has(u)).sort();
+
+      // Story viewers who don't follow you (ghosts)
+      const storyGhosts = [...storyViewers].filter(u => !followers.has(u)).sort();
+
+      // Story viewers who follow you but you don't follow back
+      const storyFans = [...storyViewers].filter(u => followers.has(u) && !following.has(u)).sort();
+
+      // Story viewers who are mutual
+      const storyMutuals = [...storyViewers].filter(u => followers.has(u) && following.has(u)).sort();
+
+      analysisResult = {
+        followers: [...followers].sort(),
+        following: [...following].sort(),
+        notFollowingBack,
+        fans,
+        mutuals,
+        storyViewers: [...storyViewers].sort(),
+        storyGhosts,
+        storyFans,
+        storyMutuals,
+      };
+
+      renderResults();
+    }
+
+    function renderResults() {
+      const r = analysisResult;
+      const resultsEl = document.getElementById('results');
+      resultsEl.classList.add('visible');
+
+      // Stats
+      const statsGrid = document.getElementById('statsGrid');
+      const stats = [
+        { num: r.followers.length, label: 'Followers', cls: 'blue' },
+        { num: r.following.length, label: 'Following', cls: 'blue' },
+        { num: r.mutuals.length, label: 'Mutuals', cls: 'green' },
+        { num: r.notFollowingBack.length, label: "Don't Follow Back", cls: 'red' },
+        { num: r.fans.length, label: 'Fans (You Dont Follow)', cls: 'orange' },
+      ];
+      if (r.storyViewers.length > 0) {
+        stats.push({ num: r.storyViewers.length, label: 'Story Viewers', cls: 'purple' });
+        stats.push({ num: r.storyGhosts.length, label: 'Story Ghosts', cls: 'orange' });
+      }
+
+      statsGrid.innerHTML = stats.map(s => `
+        <div class="stat-card ${s.cls}">
+          <div class="number">${s.num.toLocaleString()}</div>
+          <div class="label">${s.label}</div>
+        </div>
+      `).join('');
+
+      // Tabs
+      const tabDefs = [
+        { id: 'not-following-back', label: "Don't Follow Back", count: r.notFollowingBack.length, badge: 'not-following' },
+        { id: 'fans', label: 'Fans', count: r.fans.length, badge: 'fan' },
+        { id: 'mutuals', label: 'Mutuals', count: r.mutuals.length, badge: 'mutual' },
+      ];
+      if (r.storyViewers.length > 0) {
+        tabDefs.push({ id: 'story-ghosts', label: 'Story Ghosts', count: r.storyGhosts.length, badge: 'ghost' });
+        tabDefs.push({ id: 'story-viewers', label: 'All Story Viewers', count: r.storyViewers.length, badge: 'story-viewer' });
+      }
+
+      const tabsEl = document.getElementById('tabs');
+      tabsEl.innerHTML = tabDefs.map(t => `
+        <button class="tab-btn ${t.id === activeTab ? 'active' : ''}" data-tab="${t.id}">
+          ${t.label} <span class="count">${t.count}</span>
+        </button>
+      `).join('');
+
+      const panelsEl = document.getElementById('tabPanels');
+      panelsEl.innerHTML = tabDefs.map(t => {
+        const list = getListForTab(t.id);
+        return `
+          <div class="tab-panel ${t.id === activeTab ? 'active' : ''}" data-panel="${t.id}">
+            <div class="user-list">
+              ${list.length === 0 ? '<div class="empty-state">No users found</div>' :
+                list.map(u => `
+                  <div class="user-item" data-username="${u}">
+                    <span class="username"><a href="https://instagram.com/${u}" target="_blank" rel="noopener">@${u}</a></span>
+                    <span class="badge ${t.badge}">${getBadgeLabel(t.id)}</span>
+                  </div>
+                `).join('')
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Tab click handlers
+      tabsEl.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          tabsEl.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          panelsEl.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          panelsEl.querySelector(`[data-panel="${activeTab}"]`).classList.add('active');
+        });
+      });
+
+      // Scroll into view
+      resultsEl.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function getListForTab(tabId) {
+      const r = analysisResult;
+      switch (tabId) {
+        case 'not-following-back': return r.notFollowingBack;
+        case 'fans': return r.fans;
+        case 'mutuals': return r.mutuals;
+        case 'story-ghosts': return r.storyGhosts;
+        case 'story-viewers': return r.storyViewers;
+        default: return [];
+      }
+    }
+
+    function getBadgeLabel(tabId) {
+      switch (tabId) {
+        case 'not-following-back': return "Doesn't follow you";
+        case 'fans': return 'Fan';
+        case 'mutuals': return 'Mutual';
+        case 'story-ghosts': return 'Ghost viewer';
+        case 'story-viewers': return 'Viewer';
+        default: return '';
+      }
+    }
+
+    // Search
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase().trim();
+      document.querySelectorAll('.tab-panel.active .user-item').forEach(item => {
+        const username = item.dataset.username;
+        item.style.display = username.includes(query) ? '' : 'none';
+      });
+    });
+
+    // Export
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const list = getListForTab(activeTab);
+      if (list.length === 0) return;
+      const csv = 'Username,Profile URL\n' + list.map(u => `${u},https://instagram.com/${u}`).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `instagram_${activeTab}_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
